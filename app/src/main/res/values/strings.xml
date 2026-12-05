@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_bar">Полоска</string>
+    <string name="widget_bar_desc">Последний трек, плей и переключение</string>
+    <string name="widget_cover">Обложка</string>
+    <string name="widget_cover_desc">Обложка во весь виджет и плей</string>
+    <string name="widget_air">Эфир</string>
+    <string name="widget_air_desc">Обложка, палитра Coda, время и управление</string>
+</resources>
