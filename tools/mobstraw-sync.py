@@ -54,7 +54,7 @@ def local_path(url):
 
 def rel(path):
     """Path relative to MUSIC, the same one the phone gets under /sdcard/Music."""
-    return os.path.relpath(path, MUSIC) if path.startswith(MUSIC + os.sep) else os.path.join('Прочее', os.path.basename(path))
+    return os.path.relpath(path, MUSIC) if path.startswith(MUSIC + os.sep) else os.path.join('Other', os.path.basename(path))
 
 
 def read_db():
@@ -114,18 +114,18 @@ def phone_files():
 
 
 def gb(n):
-    return f'{n / 1024 ** 3:.2f} ГБ' if n >= 1024 ** 3 else f'{n / 1024 ** 2:.0f} МБ'
+    return f'{n / 1024 ** 3:.2f} GB' if n >= 1024 ** 3 else f'{n / 1024 ** 2:.0f} MB'
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Проводной синк Strawberry → Mobstraw')
-    ap.add_argument('playlists', nargs='*', help='имена плейлистов, музыку которых залить на телефон')
-    ap.add_argument('--list', action='store_true', help='показать плейлисты и размеры')
-    ap.add_argument('--all', action='store_true', help='залить все локальные плейлисты')
-    ap.add_argument('--only-json', action='store_true', help='обновить только playlists.json')
-    ap.add_argument('-y', '--yes', action='store_true', help='не спрашивать подтверждение')
-    ap.add_argument('--music', metavar='DIR', help='папка с музыкой на ПК (по умолчанию XDG Music, $MOBSTRAW_MUSIC)')
-    ap.add_argument('-s', '--serial', default=os.environ.get('ANDROID_SERIAL'), help='серийник телефона, если подключено несколько (adb devices)')
+    ap = argparse.ArgumentParser(description='Wired sync from Strawberry to Mobile Strawberry over adb')
+    ap.add_argument('playlists', nargs='*', help='names of the playlists whose music to push to the phone')
+    ap.add_argument('--list', action='store_true', help='list playlists with their sizes')
+    ap.add_argument('--all', action='store_true', help='push every local playlist')
+    ap.add_argument('--only-json', action='store_true', help='only refresh playlists.json, copy no music')
+    ap.add_argument('-y', '--yes', action='store_true', help='do not ask for confirmation')
+    ap.add_argument('--music', metavar='DIR', help='music folder on the PC (default: $MOBSTRAW_MUSIC, else the XDG Music folder)')
+    ap.add_argument('-s', '--serial', default=os.environ.get('ANDROID_SERIAL'), help='phone serial when several devices are connected (see adb devices)')
     a = ap.parse_args()
     if a.serial:
         os.environ['ANDROID_SERIAL'] = a.serial
@@ -140,14 +140,14 @@ def main():
         for name, fav, items in playlists:
             files = files_of(items)
             size = sum(os.path.getsize(f) for f in files)
-            note = f'{len(files)} файлов, {gb(size)}' if files else 'из Spotify, файлов нет'
-            print(f'{"★" if fav else " "} {name:<60} {len(items):>4} треков  {note}')
+            note = f'{len(files)} files, {gb(size)}' if files else 'streamed (Spotify), no files'
+            print(f'{"★" if fav else " "} {name:<60} {len(items):>4} tracks  {note}')
         return
 
     names = {p[0] for p in playlists}
     unknown = [n for n in a.playlists if n not in names]
     if unknown:
-        sys.exit(f'Нет таких плейлистов: {", ".join(unknown)}. Список: tools/mobstraw-sync.py --list')
+        sys.exit(f'No such playlists: {", ".join(unknown)}. See tools/mobstraw-sync.py --list')
 
     export = {
         'exported': datetime.datetime.now().isoformat(timespec='seconds'),
@@ -161,15 +161,15 @@ def main():
         have = phone_files()
         todo = [f for f in wanted if have.get(f'{PHONE_MUSIC}/{rel(f)}') != os.path.getsize(f)]
         size = sum(os.path.getsize(f) for f in todo)
-        print(f'Плейлистов: {len(chosen)}, файлов: {len(wanted)}, уже на телефоне: {len(wanted) - len(todo)}, залить: {len(todo)} ({gb(size)})')
-        if todo and not a.yes and input('Заливаю? [y/N] ').strip().lower() not in ('y', 'д', 'yes', 'да'):
-            sys.exit('Отменено.')
+        print(f'Playlists: {len(chosen)}, files: {len(wanted)}, already on the phone: {len(wanted) - len(todo)}, to push: {len(todo)} ({gb(size)})')
+        if todo and not a.yes and input('Push them? [y/N] ').strip().lower() not in ('y', 'yes'):
+            sys.exit('Cancelled.')
         for i, f in enumerate(todo, 1):
             print(f'[{i}/{len(todo)}] {rel(f)}')
             adb('push', '-q', f, f'{PHONE_MUSIC}/{rel(f)}', stdout=subprocess.DEVNULL)
         if todo:
             # Files pushed over adb stay hidden from apps until the media scanner reads them.
-            print('Сканирую музыку на телефоне…')
+            print('Scanning music on the phone...')
             sdk = int(adb('shell', 'getprop', 'ro.build.version.sdk', capture_output=True).stdout.strip() or 0)
             if sdk >= 29:
                 adb('shell', 'content', 'call', '--uri', 'content://media', '--method', 'scan_volume', '--arg', 'external_primary', stdout=subprocess.DEVNULL)
@@ -185,8 +185,8 @@ def main():
         adb('push', '-q', tmp.name, PHONE_JSON, stdout=subprocess.DEVNULL)
     finally:
         os.unlink(tmp.name)
-    print(f'playlists.json на телефоне: {len(export["playlists"])} плейлистов, {len(export["library"])} треков в фонотеке.')
-    print('Открой Mobstraw, он сам подхватит изменения.')
+    print(f'playlists.json on the phone: {len(export["playlists"])} playlists, {len(export["library"])} tracks in the collection.')
+    print('Open Mobile Strawberry, it picks up the changes by itself.')
 
 
 if __name__ == '__main__':

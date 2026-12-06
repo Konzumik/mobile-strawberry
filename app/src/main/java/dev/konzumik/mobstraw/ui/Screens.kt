@@ -61,6 +61,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -71,19 +73,20 @@ import dev.konzumik.mobstraw.Tab
 import dev.konzumik.mobstraw.data.Artist
 import dev.konzumik.mobstraw.data.Extra
 import dev.konzumik.mobstraw.data.Track
+import dev.konzumik.mobstraw.lyrics.LRC_FILE
 import dev.konzumik.mobstraw.lyrics.Lyrics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-/* ---------- Эфир ---------- */
+/* ---------- Context ---------- */
 
 @Composable
 fun NowPlayingScreen(vm: MainViewModel, land: Boolean) {
     val t = vm.currentTrack
     if (t == null) {
-        Empty(R.drawable.strawberry, "Сейчас ничего не играет.\nТапни трек в любом списке.")
+        Empty(R.drawable.strawberry, stringResource(R.string.context_empty))
         return
     }
     val x = vm.extras[t.id]
@@ -113,7 +116,7 @@ fun NowPlayingScreen(vm: MainViewModel, land: Boolean) {
 private fun Heading(t: Track) {
     Column {
         T(if (t.artist.isBlank()) t.title else "${t.title} - ${t.artist}", 18.sp, weight = FontWeight.Bold, maxLines = 3)
-        T(listOfNotNull(t.album.ifBlank { "Неизвестный альбом" }, t.year.takeIf { it > 0 }?.toString()).joinToString(" · "), 14.sp, Pal.Muted)
+        T(listOfNotNull(t.album.ifBlank { stringResource(R.string.unknown_album) }, t.year.takeIf { it > 0 }?.toString()).joinToString(" · "), 14.sp, Pal.Muted)
     }
 }
 
@@ -121,14 +124,14 @@ private fun Heading(t: Track) {
 private fun Facts(t: Track, x: Extra?, sampleRate: Int) {
     val khz = sampleRate / 1000.0
     val facts = listOf(
-        "Тип" to t.format,
-        "Битрейт" to (t.bitrateKbps.takeIf { it > 0 }?.let { "$it кб/с" } ?: "—"),
-        "Частота" to when {
+        stringResource(R.string.fact_type) to t.format,
+        stringResource(R.string.fact_bitrate) to (t.bitrateKbps.takeIf { it > 0 }?.let { stringResource(R.string.unit_kbps, it) } ?: "—"),
+        stringResource(R.string.fact_rate) to when {
             sampleRate <= 0 -> "—"
-            khz % 1.0 == 0.0 -> "${khz.toInt()} кГц"
-            else -> String.format(Locale.forLanguageTag("ru"), "%.1f кГц", khz)
+            khz % 1.0 == 0.0 -> stringResource(R.string.unit_khz, khz.toInt().toString())
+            else -> stringResource(R.string.unit_khz, String.format(LocalLocale.current.platformLocale, "%.1f", khz))
         },
-        "Прослуш." to (x?.plays?.toString() ?: "—"),
+        stringResource(R.string.fact_plays) to (x?.plays?.toString() ?: "—"),
     )
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).border(1.dp, Pal.Line, RoundedCornerShape(6.dp))) {
         facts.forEachIndexed { i, (k, v) ->
@@ -148,15 +151,18 @@ private fun LyricsBlock(vm: MainViewModel) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource(R.drawable.view_media_lyrics), null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            T("ТЕКСТ ПЕСНИ", 12.sp, Pal.Dim, Modifier.weight(1f), letterSpacing = 0.08.em)
-            if (l != null) T(l.source + if (l.synced) " · синхронный" else "", 11.sp, Pal.Dim)
+            T(stringResource(R.string.lyrics).uppercase(), 12.sp, Pal.Dim, Modifier.weight(1f), letterSpacing = 0.08.em)
+            if (l != null) {
+                val source = if (l.source == LRC_FILE) stringResource(R.string.lyrics_source_lrc) else l.source
+                T(if (l.synced) stringResource(R.string.lyrics_synced, source) else source, 11.sp, Pal.Dim)
+            }
         }
         Spacer(Modifier.height(8.dp))
-        val body = Color(0xFFD4CACA)
+        val body = Pal.Lyrics
         when {
-            l == null && vm.lyricsLoading -> Text("Ищу текст…", color = Pal.Muted, fontSize = 14.sp)
-            l == null -> Text("No lyrics found.", color = body, fontSize = 14.sp)
-            l.instrumental -> Text("Инструментал ♪", color = body, fontSize = 14.sp)
+            l == null && vm.lyricsLoading -> Text(stringResource(R.string.lyrics_searching), color = Pal.Muted, fontSize = 14.sp)
+            l == null -> Text(stringResource(R.string.lyrics_not_found), color = body, fontSize = 14.sp)
+            l.instrumental -> Text(stringResource(R.string.lyrics_instrumental), color = body, fontSize = 14.sp)
             l.synced -> SyncedLyrics(vm, l)
             else -> Text(l.plain.orEmpty(), color = body, fontSize = 14.sp, lineHeight = 22.sp)
         }
@@ -234,7 +240,7 @@ private suspend fun probeSampleRate(context: Context, uri: Uri): Int = withConte
     }
 }
 
-/* ---------- Фонотека ---------- */
+/* ---------- Collection ---------- */
 
 @Composable
 fun LibraryScreen(vm: MainViewModel) {
@@ -255,11 +261,11 @@ fun LibraryScreen(vm: MainViewModel) {
             Modifier.fillMaxWidth().background(Pal.Bg).bottomLine().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            SearchField(query, { query = it }, "Поиск в фонотеке", focus, Modifier.fillMaxWidth())
-            T("Группировка: Исполнитель альбома / Альбом", 11.5.sp, Pal.Dim)
+            SearchField(query, { query = it }, stringResource(R.string.search_collection), focus, Modifier.fillMaxWidth())
+            T(stringResource(R.string.grouping), 11.5.sp, Pal.Dim)
         }
         if (artists.isEmpty()) {
-            Empty(R.drawable.library_music, if (q.isEmpty()) "На телефоне пока нет музыки." else "Ничего не нашлось по «$query»")
+            Empty(R.drawable.library_music, if (q.isEmpty()) stringResource(R.string.collection_empty) else stringResource(R.string.nothing_found, query))
             return@Column
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = 20.dp)) {
@@ -274,7 +280,7 @@ fun LibraryScreen(vm: MainViewModel) {
                     val bk = ak + "/" + al.title
                     val bOpen = q.isNotEmpty() || open[bk] == true
                     item(key = bk) {
-                        val name = al.title.ifBlank { "Неизвестный альбом" } + (al.year.takeIf { it > 0 }?.let { " ($it)" } ?: "")
+                        val name = al.title.ifBlank { stringResource(R.string.unknown_album) } + (al.year.takeIf { it > 0 }?.let { " ($it)" } ?: "")
                         NodeRow(1, bOpen, { Cover(al.tracks.first(), Modifier.size(38.dp), px = 120, corner = 2.dp) }, name, al.tracks.size) { open[bk] = !bOpen }
                     }
                     if (!bOpen) continue
@@ -321,12 +327,12 @@ private fun NodeRow(level: Int, expanded: Boolean?, icon: @Composable () -> Unit
     }
 }
 
-/* ---------- Очередь ---------- */
+/* ---------- Queue ---------- */
 
 @Composable
 fun QueueScreen(vm: MainViewModel) {
     if (vm.queue.isEmpty()) {
-        Empty(R.drawable.footsteps, "Очередь пуста.\nЗажми любой трек, и он встанет сюда.")
+        Empty(R.drawable.footsteps, stringResource(R.string.queue_empty))
         return
     }
     val ids = vm.queue.toList()
@@ -338,7 +344,7 @@ fun QueueScreen(vm: MainViewModel) {
         ) {
             T("${tracksLabel(ids.size)} - [ ${fmt(total)} ]", 13.sp, Pal.Muted, Modifier.weight(1f))
             Box(Modifier.clip(RoundedCornerShape(5.dp)).background(Pal.Raise).clickable(onClick = vm::clearQueue).padding(horizontal = 10.dp, vertical = 6.dp)) {
-                T("Очистить", 13.sp)
+                T(stringResource(R.string.clear), 13.sp)
             }
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 2.dp, bottom = 16.dp)) {
@@ -350,7 +356,7 @@ fun QueueScreen(vm: MainViewModel) {
     }
 }
 
-/* ---------- Файлы ---------- */
+/* ---------- Files ---------- */
 
 @Composable
 fun FilesScreen(vm: MainViewModel) {
@@ -372,7 +378,7 @@ fun FilesScreen(vm: MainViewModel) {
                     .alpha(if (canGoUp) 1f else 0.35f)
                     .clip(RoundedCornerShape(4.dp))
                     .background(Pal.Raise)
-                    .clickable(enabled = canGoUp, onClickLabel = "Вверх") { vm.filesPath = vm.filesPath.dropLast(1) },
+                    .clickable(enabled = canGoUp, onClickLabel = stringResource(R.string.folder_up)) { vm.filesPath = vm.filesPath.dropLast(1) },
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(Modifier.size(16.dp)) {

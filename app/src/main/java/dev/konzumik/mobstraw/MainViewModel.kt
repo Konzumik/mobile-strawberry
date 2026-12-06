@@ -11,6 +11,7 @@ import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -54,21 +55,36 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-enum class Tab(val title: String, @param:DrawableRes val icon: Int) {
-    Context("Эфир", R.drawable.strawberry),
-    Library("Фонотека", R.drawable.library_music),
-    Queue("Очередь", R.drawable.footsteps),
-    Playlists("Списки", R.drawable.view_media_playlist),
-    Files("Файлы", R.drawable.document_open),
-    Coda("Coda", R.drawable.view_media_visualization),
+enum class Tab(@param:StringRes val title: Int, @param:DrawableRes val icon: Int) {
+    Context(R.string.tab_context, R.drawable.strawberry),
+    Library(R.string.tab_collection, R.drawable.library_music),
+    Queue(R.string.tab_queue, R.drawable.footsteps),
+    Playlists(R.string.tab_playlists, R.drawable.view_media_playlist),
+    Files(R.string.tab_files, R.drawable.document_open),
+    Coda(R.string.tab_coda, R.drawable.view_media_visualization),
 }
 
 /** Background of the playlist, like Strawberry's Settings → Appearance → Background image. */
-enum class ListBackground(val title: String) {
-    Strawberry("Клубника"),
-    Cover("Обложка"),
-    Custom("Своя"),
-    None("Без фона"),
+enum class ListBackground(@param:StringRes val title: Int) {
+    Strawberry(R.string.background_strawberry),
+    Cover(R.string.background_cover),
+    Custom(R.string.background_custom),
+    None(R.string.background_none),
+}
+
+/** Where the app's colours come from; the layout, icons and the strawberry stay Strawberry's either way. */
+enum class ThemeSource(@param:StringRes val title: Int) {
+    Strawberry(R.string.theme_strawberry),
+    System(R.string.theme_wallpaper),
+    Cover(R.string.theme_cover),
+    Custom(R.string.theme_custom),
+}
+
+/** Background under custom colours. */
+enum class ThemeBg(@param:StringRes val title: Int) {
+    Tint(R.string.theme_bg_tinted),
+    Neutral(R.string.theme_bg_gray),
+    Black(R.string.theme_bg_black),
 }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -87,7 +103,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     var tab by mutableStateOf(Tab.Playlists)
     var viewPl by mutableIntStateOf(0)
-    /** Playlist the player is walking through; -1 when playback started from Фонотека or Файлы. */
+    /** Playlist the player is walking through; -1 when playback started from Collection or Files. */
     var playingPl by mutableIntStateOf(prefs.getInt("playingPl", -1)); private set
     var filesPath by mutableStateOf(listOf("Music"))
     var showSync by mutableStateOf(false)
@@ -107,6 +123,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var backgroundAlpha by mutableFloatStateOf(prefs.getFloat("backgroundAlpha", 0.1f)); private set
     var codaLyrics by mutableStateOf(prefs.getBoolean("codaLyrics", true)); private set
     var customBackground by mutableStateOf<ImageBitmap?>(null); private set
+    var themeSource by mutableStateOf(pref("theme", ThemeSource.Strawberry)); private set
+    /** ARGB of the custom accent. */
+    var themeAccent by mutableIntStateOf(prefs.getInt("themeAccent", DEFAULT_ACCENT)); private set
+    var themeBg by mutableStateOf(pref("themeBg", ThemeBg.Tint)); private set
 
     /** Cover of the playing track and the palette Coda and the analyzer paint with. */
     var cover by mutableStateOf<ImageBitmap?>(null); private set
@@ -177,8 +197,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         scanJob = viewModelScope.launch {
             val (lib, store) = withContext(Dispatchers.IO) {
                 val json = PlaylistStore.read(context)
-                val lib = Library(PlaylistStore.withStrawberryTags(MusicScanner.scan(context), json))
-                lib to PlaylistStore.load(lib, json)
+                val lib = Library(PlaylistStore.withStrawberryTags(MusicScanner.scan(context), json), str(R.string.unknown_artist))
+                lib to PlaylistStore.load(lib, json, str(R.string.all_music))
             }
             library = lib
             playlists = store.playlists
@@ -213,7 +233,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun cycleMiniViz() {
         val all = MiniViz.entries
         updateMiniViz(all[(miniViz.ordinal + 1) % all.size])
-        toast("Визуализатор: ${miniViz.title}")
+        toast(str(R.string.toast_visualizer, str(miniViz.title)))
     }
 
     fun updateMiniViz(v: MiniViz) {
@@ -234,6 +254,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun updateCodaLyrics(on: Boolean) {
         codaLyrics = on
         prefs.edit { putBoolean("codaLyrics", on) }
+    }
+
+    fun updateTheme(s: ThemeSource) {
+        themeSource = s
+        prefs.edit { putString("theme", s.name) }
+    }
+
+    fun updateThemeAccent(argb: Int) {
+        themeAccent = argb
+        prefs.edit { putInt("themeAccent", argb) }
+    }
+
+    fun updateThemeBg(b: ThemeBg) {
+        themeBg = b
+        prefs.edit { putString("themeBg", b.name) }
     }
 
     /** Copies the picked picture into the app (downscaled, upright), so it stays after the gallery forgets the grant. */
@@ -258,7 +293,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     b?.also { bitmap -> backgroundFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
                 }.getOrNull()
             }
-            if (bmp == null) return@launch toast("Не получилось открыть картинку")
+            if (bmp == null) return@launch toast(str(R.string.toast_bad_image))
             customBackground = bmp.asImageBitmap()
             updateBackground(ListBackground.Custom)
         }
@@ -306,7 +341,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun mediaItem(t: Track) = t.toMediaItem()
 
     fun playList(ids: List<Long>, index: Int, fromPlaylist: Int) {
-        val c = controller ?: return toast("Плеер ещё запускается")
+        val c = controller ?: return toast(str(R.string.toast_player_starting))
         val items = ids.mapNotNull { library.byId[it] }.map(::mediaItem)
         if (items.isEmpty()) return
         val start = index.coerceIn(items.indices)
@@ -324,7 +359,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (c == null || c.mediaItemCount == 0) return playList(listOf(id), 0, -1)
         c.addMediaItem(c.currentMediaItemIndex + 1 + queue.size, mediaItem(t))
         queue += id
-        toast("В очередь: ${t.title}")
+        toast(str(R.string.toast_queued, t.title))
     }
 
     fun playQueued(i: Int) {
@@ -340,7 +375,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val start = c.currentMediaItemIndex + 1
         c.removeMediaItems(start, (start + queue.size).coerceAtMost(c.mediaItemCount))
         queue.clear()
-        toast("Очередь очищена")
+        toast(str(R.string.toast_queue_cleared))
     }
 
     fun togglePlay() {
@@ -382,18 +417,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             else -> Player.REPEAT_MODE_ALL
         }
         toast(
-            when (c.repeatMode) {
-                Player.REPEAT_MODE_ALL -> "Повтор плейлиста"
-                Player.REPEAT_MODE_ONE -> "Повтор трека"
-                else -> "Повтор выключен"
-            },
+            str(
+                when (c.repeatMode) {
+                    Player.REPEAT_MODE_ALL -> R.string.toast_repeat_playlist
+                    Player.REPEAT_MODE_ONE -> R.string.toast_repeat_track
+                    else -> R.string.toast_repeat_off
+                },
+            ),
         )
     }
 
     fun toggleShuffle() {
         val c = controller ?: return
         c.shuffleModeEnabled = !c.shuffleModeEnabled
-        toast(if (c.shuffleModeEnabled) "Перемешивание включено" else "Перемешивание выключено")
+        toast(str(if (c.shuffleModeEnabled) R.string.toast_shuffle_on else R.string.toast_shuffle_off))
     }
 
     /** In the playlists the search filters the open list, everywhere else it opens the library. */
@@ -411,6 +448,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         playlistFilterOpen = false
     }
 
+    private fun str(@StringRes id: Int, vararg args: Any): String = context.getString(id, *args)
+
     fun toast(text: String) {
         toastText = text
         toastJob?.cancel()
@@ -425,6 +464,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        /** First custom accent: a violet, so picking Custom visibly changes something. */
+        const val DEFAULT_ACCENT = 0xFF7C4DDB.toInt()
+
         /** Android 13 split storage access per media type; older versions only know the generic one. */
         val AUDIO_PERMISSION =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO

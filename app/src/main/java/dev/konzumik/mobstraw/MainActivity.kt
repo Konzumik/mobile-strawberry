@@ -12,7 +12,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import dev.konzumik.mobstraw.ui.MobstrawApp
 import dev.konzumik.mobstraw.ui.MobstrawTheme
+import dev.konzumik.mobstraw.ui.Pal
 import dev.konzumik.mobstraw.ui.PermissionScreen
+import dev.konzumik.mobstraw.ui.rememberScheme
+import dev.konzumik.mobstraw.ui.schemeFor
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
@@ -22,8 +25,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
+        // start in the chosen colours, not with a fade from Strawberry's red
+        Pal.scheme = schemeFor(this, vm.themeSource, vm.palette, vm.themeAccent, vm.themeBg)
         setContent {
-            MobstrawTheme {
+            MobstrawTheme(rememberScheme(vm)) {
                 if (vm.hasPermission) MobstrawApp(vm) else PermissionScreen { askPermissions.launch(PERMISSIONS) }
             }
         }

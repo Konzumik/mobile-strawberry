@@ -26,7 +26,7 @@
         android:id="@+id/cover"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:contentDescription="Обложка"
+        android:contentDescription="@string/cover"
         android:scaleType="centerCrop"
         android:visibility="gone" />
 
@@ -75,7 +75,7 @@
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:text="Mobile Strawberry"
+                android:text="@string/app_name"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp" />
 
@@ -85,7 +85,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Последний трек"
+                android:text="@string/widget_last_track"
                 android:textColor="#CCFFFFFF"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -97,7 +97,7 @@
             android:layout_marginStart="2dp"
             android:layout_marginEnd="2dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Играть">
+            android:contentDescription="@string/play">
 
             <ImageView
                 android:id="@+id/play_circle"

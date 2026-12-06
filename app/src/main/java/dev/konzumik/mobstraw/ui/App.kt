@@ -68,6 +68,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -141,27 +143,27 @@ private fun TopBar(vm: MainViewModel) {
     ) {
         Image(painterResource(R.drawable.strawberry), null, Modifier.size(26.dp))
         Spacer(Modifier.width(10.dp))
-        T(vm.tab.title, 17.sp, modifier = Modifier.weight(1f), weight = FontWeight.SemiBold)
+        T(stringResource(vm.tab.title), 17.sp, modifier = Modifier.weight(1f), weight = FontWeight.SemiBold)
         Row(
             Modifier
                 .clip(RoundedCornerShape(50))
                 .background(Pal.Raise)
-                .clickable(onClickLabel = "Синхронизация с ПК") { vm.showSync = true }
+                .clickable(onClickLabel = stringResource(R.string.sync_with_pc)) { vm.showSync = true }
                 .padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(if (vm.sync != null) Pal.Online else Pal.Dim))
             Spacer(Modifier.width(6.dp))
-            T("ПК · " + (vm.sync?.short ?: "нет синка"), 12.sp, Pal.Muted)
+            T(stringResource(R.string.pc_status, vm.sync?.short ?: stringResource(R.string.pc_no_sync)), 12.sp, Pal.Muted)
         }
         Box(
-            Modifier.size(40.dp).clip(CircleShape).clickable(onClickLabel = "Настройки") { vm.showSettings = true },
+            Modifier.size(40.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.settings)) { vm.showSettings = true },
             contentAlignment = Alignment.Center,
         ) {
             Image(painterResource(R.drawable.configure), null, Modifier.size(22.dp))
         }
         Box(
-            Modifier.size(40.dp).clip(CircleShape).clickable(onClickLabel = "Поиск", onClick = vm::requestSearch),
+            Modifier.size(40.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.search), onClick = vm::requestSearch),
             contentAlignment = Alignment.Center,
         ) {
             Canvas(Modifier.size(20.dp)) {
@@ -175,7 +177,7 @@ private fun TopBar(vm: MainViewModel) {
 
 /** Strawberry's red sidebar: gradient plus a faint tiled strawberry pattern. */
 @Composable
-private fun Modifier.navBackground(): Modifier {
+internal fun Modifier.navBackground(): Modifier {
     val tile = ImageBitmap.imageResource(R.drawable.strawberry_tile)
     val pattern = remember(tile) { ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated)) }
     return background(Brush.verticalGradient(listOf(Pal.SideA, Pal.SideB))).drawBehind { drawRect(pattern, alpha = 0.1f) }
@@ -221,7 +223,7 @@ private fun NavItem(tab: Tab, selected: Boolean, modifier: Modifier, side: Boole
         Image(painterResource(tab.icon), null, Modifier.size(if (side) 26.dp else 32.dp))
         Spacer(Modifier.height(3.dp))
         Text(
-            tab.title,
+            stringResource(tab.title),
             color = if (selected) Pal.ActiveFg else Color.White,
             fontSize = if (side) 10.5.sp else 11.5.sp,
             fontWeight = FontWeight.Bold,
@@ -245,8 +247,8 @@ private fun BoxScope.Toast(text: String?, land: Boolean) {
             Modifier
                 .widthIn(max = 360.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF2A1E21))
-                .border(1.dp, Color(0xFF45343A), RoundedCornerShape(8.dp))
+                .background(Pal.ToastBg)
+                .border(1.dp, Pal.ToastEdge, RoundedCornerShape(8.dp))
                 .padding(horizontal = 14.dp, vertical = 9.dp),
         ) {
             T(last, 13.sp)
@@ -276,34 +278,33 @@ private fun BoxScope.SyncSheet(vm: MainViewModel) {
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 22.dp),
     ) {
-        Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFF5A4A4D)))
+        Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).clip(RoundedCornerShape(4.dp)).background(Pal.Handle))
         Spacer(Modifier.height(14.dp))
-        T("Синхронизация с ПК", 17.sp, weight = FontWeight.SemiBold)
+        T(stringResource(R.string.sync_with_pc), 17.sp, weight = FontWeight.SemiBold)
         Spacer(Modifier.height(4.dp))
         Text(
-            if (info == null) "С ПК ещё ничего не приходило. Пока синк по проводу: подключи телефон и запусти на ПК tools/mobstraw-sync.py. По Wi-Fi будет следующим шагом."
-            else "Последний экспорт из Strawberry: ${info.short}. Пока синк по проводу через tools/mobstraw-sync.py, по Wi-Fi будет следующим шагом.",
+            if (info == null) stringResource(R.string.sync_never) else stringResource(R.string.sync_last, info.short),
             color = Pal.Muted, fontSize = 12.5.sp, lineHeight = 19.sp,
         )
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Stat("${vm.library.tracks.size}", plural(vm.library.tracks.size, "трек", "трека", "треков") + " на телефоне", Modifier.weight(1f))
-            Stat("${info?.playlists ?: 0}", plural(info?.playlists ?: 0, "плейлист", "плейлиста", "плейлистов") + " из Strawberry", Modifier.weight(1f))
-            Stat(info?.let { "${it.found}/${it.total}" } ?: "—", "треков из плейлистов найдено", Modifier.weight(1f))
+            Stat("${vm.library.tracks.size}", pluralStringResource(R.plurals.stat_tracks_on_phone, vm.library.tracks.size), Modifier.weight(1f))
+            Stat("${info?.playlists ?: 0}", pluralStringResource(R.plurals.stat_playlists_from_strawberry, info?.playlists ?: 0), Modifier.weight(1f))
+            Stat(info?.let { "${it.found}/${it.total}" } ?: "—", stringResource(R.string.stat_found), Modifier.weight(1f))
         }
         Spacer(Modifier.height(10.dp))
         vm.playlists.forEach { p ->
             Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     T(p.name, 13.5.sp, weight = FontWeight.Medium)
-                    T("${tracksLabel(p.trackIds.size)} на телефоне из ${p.total}", 11.5.sp, Pal.Dim)
+                    T(stringResource(R.string.playlist_on_phone, tracksLabel(p.trackIds.size), p.total), 11.5.sp, Pal.Dim)
                 }
             }
         }
     }
 }
 
-/** Settings: the playlist background (like Strawberry's), the little analyzer, lyrics in Coda. */
+/** Settings: the app's colours, the playlist background (like Strawberry's), the little analyzer, lyrics in Coda. */
 @Composable
 private fun BoxScope.SettingsSheet(vm: MainViewModel) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(vm::setCustomBackground) }
@@ -327,33 +328,35 @@ private fun BoxScope.SettingsSheet(vm: MainViewModel) {
             .padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 22.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFF5A4A4D)))
-        T("Настройки", 17.sp, weight = FontWeight.SemiBold)
+        Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).clip(RoundedCornerShape(4.dp)).background(Pal.Handle))
+        T(stringResource(R.string.settings), 17.sp, weight = FontWeight.SemiBold)
 
-        Section("Фон списков")
-        Chips(ListBackground.entries.map { it.title }, vm.listBackground.ordinal) { i ->
+        ColorSettings(vm)
+
+        Section(stringResource(R.string.settings_list_background))
+        Chips(ListBackground.entries.map { stringResource(it.title) }, vm.listBackground.ordinal) { i ->
             val b = ListBackground.entries[i]
             if (b == ListBackground.Custom && vm.customBackground == null) pick() else vm.updateBackground(b)
         }
         if (vm.listBackground == ListBackground.Custom) {
-            T("Выбрать другую картинку", 13.sp, Pal.Red, Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = ::pick).padding(vertical = 4.dp))
+            T(stringResource(R.string.pick_another_image), 13.sp, Pal.Accent, Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClick = ::pick).padding(vertical = 4.dp))
         }
         if (vm.listBackground != ListBackground.None) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                T("Прозрачность", 13.sp, Pal.Muted, Modifier.width(110.dp))
+                T(stringResource(R.string.opacity), 13.sp, Pal.Muted, Modifier.width(110.dp))
                 Slider(
                     vm.backgroundAlpha,
                     vm::updateBackgroundAlpha,
                     Modifier.weight(1f),
                     valueRange = 0.03f..0.4f,
-                    colors = SliderDefaults.colors(thumbColor = Pal.Fg, activeTrackColor = Pal.Red, inactiveTrackColor = Color(0xFF3A2E31)),
+                    colors = SliderDefaults.colors(thumbColor = Pal.Fg, activeTrackColor = Pal.Accent, inactiveTrackColor = Pal.Track),
                 )
             }
         }
 
-        Section("Визуализатор в плеере")
-        Chips(MiniViz.entries.map { it.title }, vm.miniViz.ordinal) { vm.updateMiniViz(MiniViz.entries[it]) }
-        T("Или просто тапни по нему.", 12.sp, Pal.Dim)
+        Section(stringResource(R.string.settings_player_visualizer))
+        Chips(MiniViz.entries.map { stringResource(it.title) }, vm.miniViz.ordinal) { vm.updateMiniViz(MiniViz.entries[it]) }
+        T(stringResource(R.string.settings_or_tap), 12.sp, Pal.Dim)
 
         Section("Coda")
         Row(
@@ -361,32 +364,32 @@ private fun BoxScope.SettingsSheet(vm: MainViewModel) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                T("Текст песни поверх спектра", 14.sp)
-                T("Только для синхронных текстов", 12.sp, Pal.Dim)
+                T(stringResource(R.string.settings_coda_lyrics), 14.sp)
+                T(stringResource(R.string.settings_coda_lyrics_hint), 12.sp, Pal.Dim)
             }
             Switch(
                 vm.codaLyrics,
                 vm::updateCodaLyrics,
-                colors = SwitchDefaults.colors(checkedTrackColor = Pal.Red, checkedThumbColor = Color.White, uncheckedTrackColor = Color(0xFF3A2E31)),
+                colors = SwitchDefaults.colors(checkedTrackColor = Pal.Accent, checkedThumbColor = Color.White, uncheckedTrackColor = Pal.Track),
             )
         }
     }
 }
 
 @Composable
-private fun Section(title: String) {
+internal fun Section(title: String) {
     T(title.uppercase(), 11.sp, Pal.Dim, Modifier.padding(top = 8.dp), letterSpacing = 0.08.em)
 }
 
 @Composable
-private fun Chips(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+internal fun Chips(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEachIndexed { i, o ->
             Box(
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (i == selected) Pal.Red else Pal.Raise)
+                    .background(if (i == selected) Pal.Accent else Pal.Raise)
                     .clickable { onSelect(i) }
                     .padding(vertical = 9.dp),
                 contentAlignment = Alignment.Center,
@@ -414,17 +417,17 @@ fun PermissionScreen(onAsk: () -> Unit) {
     ) {
         Image(painterResource(R.drawable.strawberry_big), null, Modifier.size(120.dp))
         Spacer(Modifier.height(18.dp))
-        T("Mobile Strawberry", 26.sp, weight = FontWeight.Bold)
+        T(stringResource(R.string.app_name), 26.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Чтобы играть твою музыку, нужен доступ к аудиофайлам на телефоне.",
+            stringResource(R.string.permission_text),
             color = Pal.Muted, fontSize = 14.sp, lineHeight = 21.sp, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(22.dp))
         Box(
-            Modifier.clip(RoundedCornerShape(8.dp)).background(Pal.Red).clickable(onClick = onAsk).padding(horizontal = 22.dp, vertical = 12.dp),
+            Modifier.clip(RoundedCornerShape(8.dp)).background(Pal.Accent).clickable(onClick = onAsk).padding(horizontal = 22.dp, vertical = 12.dp),
         ) {
-            T("Дать доступ", 15.sp, Color.White, weight = FontWeight.SemiBold)
+            T(stringResource(R.string.permission_grant), 15.sp, Color.White, weight = FontWeight.SemiBold)
         }
     }
 }

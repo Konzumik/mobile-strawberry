@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Widgets -->
+    <string name="widget_bar">Полоска</string>
+    <string name="widget_bar_desc">Последний трек, плей и переключение</string>
+    <string name="widget_cover">Обложка</string>
+    <string name="widget_cover_desc">Обложка во весь виджет и плей</string>
+    <string name="widget_air">Эфир</string>
+    <string name="widget_air_desc">Обложка, палитра Coda, время и управление</string>
+    <string name="widget_last_track">Последний трек</string>
+    <string name="widget_tap_to_pick">Нажми, чтобы выбрать музыку</string>
+    <string name="widget_label_playing">STRAWBERRY · ИГРАЕТ</string>
+
+    <!-- Tabs -->
+    <string name="tab_context">Эфир</string>
+    <string name="tab_collection">Фонотека</string>
+    <string name="tab_queue">Очередь</string>
+    <string name="tab_playlists">Списки</string>
+    <string name="tab_files">Файлы</string>
+
+    <!-- Top bar -->
+    <string name="sync_with_pc">Синхронизация с ПК</string>
+    <string name="pc_status">ПК · %1$s</string>
+    <string name="pc_no_sync">нет синка</string>
+    <string name="settings">Настройки</string>
+    <string name="search">Поиск</string>
+    <string name="clear">Очистить</string>
+
+    <!-- Player -->
+    <string name="nothing_playing">Ничего не играет</string>
+    <string name="tap_a_track">Тапни трек в любом списке</string>
+    <string name="previous">Предыдущий</string>
+    <string name="pause">Пауза</string>
+    <string name="play">Играть</string>
+    <string name="stop">Стоп</string>
+    <string name="next">Следующий</string>
+    <string name="repeat">Повтор</string>
+    <string name="shuffle">Перемешать</string>
+    <string name="change_visualizer">Сменить визуализатор</string>
+
+    <!-- Toasts -->
+    <string name="toast_visualizer">Визуализатор: %1$s</string>
+    <string name="toast_bad_image">Не получилось открыть картинку</string>
+    <string name="toast_player_starting">Плеер ещё запускается</string>
+    <string name="toast_queued">В очередь: %1$s</string>
+    <string name="toast_queue_cleared">Очередь очищена</string>
+    <string name="toast_repeat_playlist">Повтор плейлиста</string>
+    <string name="toast_repeat_track">Повтор трека</string>
+    <string name="toast_repeat_off">Повтор выключен</string>
+    <string name="toast_shuffle_on">Перемешивание включено</string>
+    <string name="toast_shuffle_off">Перемешивание выключено</string>
+    <string name="toast_coming_later">Это будет позже</string>
+
+    <!-- Library and tags -->
+    <string name="all_music">Вся музыка</string>
+    <string name="unknown_artist">Неизвестный исполнитель</string>
+    <string name="unknown_album">Неизвестный альбом</string>
+    <string name="untitled">Без названия</string>
+    <plurals name="tracks">
+        <item quantity="one">%d дорожка</item>
+        <item quantity="few">%d дорожки</item>
+        <item quantity="many">%d дорожек</item>
+        <item quantity="other">%d дорожки</item>
+    </plurals>
+
+    <!-- Playlists -->
+    <string name="playlists_empty">Плейлистов пока нет.</string>
+    <string name="playlist_no_local_tracks">В этом плейлисте нет треков, которые лежат на телефоне.</string>
+    <string name="nothing_found">Ничего не нашлось по «%1$s»</string>
+    <string name="filter_named">Фильтр: %1$s</string>
+    <string name="filter_playlist">Фильтр списка</string>
+    <string name="tabs_left">Вкладки левее</string>
+    <string name="tabs_right">Вкладки правее</string>
+    <string name="shown_of_total">%1$d из %2$s</string>
+    <string name="col_track">Трек</string>
+    <string name="col_title">Название</string>
+    <string name="col_artist">Артист</string>
+    <string name="col_album">Альбом</string>
+    <string name="col_year">Год</string>
+    <string name="col_length">Длина</string>
+    <string name="col_sample_rate">Частота</string>
+    <string name="col_bit_depth">Разрядность</string>
+    <string name="col_bitrate">Битрейт</string>
+    <string name="col_file_type">Тип файла</string>
+    <string name="col_play_count">Прослуш.</string>
+    <string name="unit_hz">%1$d Гц</string>
+    <string name="unit_khz">%1$s кГц</string>
+    <string name="unit_bit">%1$d Бит</string>
+    <string name="unit_kbps">%1$d кб/с</string>
+
+    <!-- Context (now playing) -->
+    <string name="context_empty">Сейчас ничего не играет.\nТапни трек в любом списке.</string>
+    <string name="fact_type">Тип</string>
+    <string name="fact_bitrate">Битрейт</string>
+    <string name="fact_rate">Частота</string>
+    <string name="fact_plays">Прослуш.</string>
+    <string name="lyrics">Текст песни</string>
+    <string name="lyrics_synced">%1$s · синхронный</string>
+    <string name="lyrics_source_lrc">файл .lrc</string>
+    <string name="lyrics_searching">Ищу текст…</string>
+    <string name="lyrics_not_found">Текст не найден.</string>
+    <string name="lyrics_instrumental">Инструментал ♪</string>
+
+    <!-- Collection, queue, files -->
+    <string name="search_collection">Поиск в фонотеке</string>
+    <string name="grouping">Группировка: Исполнитель альбома / Альбом</string>
+    <string name="collection_empty">На телефоне пока нет музыки.</string>
+    <string name="queue_empty">Очередь пуста.\nЗажми любой трек, и он встанет сюда.</string>
+    <string name="folder_up">Вверх</string>
+
+    <!-- Coda -->
+    <string name="coda_bars">Полосы</string>
+    <string name="coda_mirror">Зеркало</string>
+    <string name="coda_mountains">Горы</string>
+    <string name="coda_ring">Кольцо</string>
+    <string name="coda_status_live">● звук   agc %1$+5.1f dB   %2$d полос</string>
+    <string name="coda_status_silent">○ тишина</string>
+    <string name="coda_waiting">ожидание трека…</string>
+    <string name="coda_hint">свайп — режим</string>
+    <string name="coda_hint_fullscreen">свайп — режим · назад — выход</string>
+
+    <!-- Sync sheet -->
+    <string name="sync_never">С ПК ещё ничего не приходило. Пока синк по проводу: подключи телефон и запусти на ПК tools/mobstraw-sync.py. По Wi-Fi будет следующим шагом.</string>
+    <string name="sync_last">Последний экспорт из Strawberry: %1$s. Пока синк по проводу через tools/mobstraw-sync.py, по Wi-Fi будет следующим шагом.</string>
+    <plurals name="stat_tracks_on_phone">
+        <item quantity="one" tools:ignore="ImpliedQuantity">трек на телефоне</item>
+        <item quantity="few">трека на телефоне</item>
+        <item quantity="many">треков на телефоне</item>
+        <item quantity="other">трека на телефоне</item>
+    </plurals>
+    <plurals name="stat_playlists_from_strawberry">
+        <item quantity="one" tools:ignore="ImpliedQuantity">плейлист из Strawberry</item>
+        <item quantity="few">плейлиста из Strawberry</item>
+        <item quantity="many">плейлистов из Strawberry</item>
+        <item quantity="other">плейлиста из Strawberry</item>
+    </plurals>
+    <string name="stat_found">треков из плейлистов найдено</string>
+    <string name="playlist_on_phone">%1$s на телефоне из %2$d</string>
+
+    <!-- Settings -->
+    <string name="settings_list_background">Фон списков</string>
+    <string name="background_strawberry">Клубника</string>
+    <string name="background_cover">Обложка</string>
+    <string name="background_custom">Своя</string>
+    <string name="background_none">Без фона</string>
+    <string name="pick_another_image">Выбрать другую картинку</string>
+    <string name="opacity">Прозрачность</string>
+    <string name="settings_player_visualizer">Визуализатор в плеере</string>
+    <string name="settings_or_tap">Или просто тапни по нему.</string>
+    <string name="settings_coda_lyrics">Текст песни поверх спектра</string>
+    <string name="settings_coda_lyrics_hint">Только для синхронных текстов</string>
+
+    <!-- Settings: colors -->
+    <string name="settings_colors">Цвета</string>
+    <string name="theme_strawberry">Клубника</string>
+    <string name="theme_wallpaper">Обои</string>
+    <string name="theme_cover">Обложка</string>
+    <string name="theme_custom">Свои</string>
+    <string name="theme_strawberry_hint">Красная, как Strawberry на ПК.</string>
+    <string name="theme_wallpaper_hint">Material You: цвета с обоев телефона.</string>
+    <string name="theme_cover_hint">Подстраиваются под обложку каждого трека.</string>
+    <string name="theme_custom_hint">Свой акцент: остальные цвета подберутся к нему.</string>
+    <string name="toast_wallpaper_colors_android12">Цвета с обоев — с Android 12</string>
+    <string name="theme_preview_title">Название трека</string>
+    <string name="theme_preview_subtitle">Исполнитель · Альбом</string>
+    <string name="theme_hue">Оттенок</string>
+    <string name="theme_saturation">Насыщенность</string>
+    <string name="theme_background">Фон</string>
+    <string name="theme_bg_tinted">В тон</string>
+    <string name="theme_bg_gray">Серый</string>
+    <string name="theme_bg_black">Чёрный</string>
+
+    <!-- Permission screen -->
+    <string name="permission_text">Чтобы играть твою музыку, нужен доступ к аудиофайлам на телефоне.</string>
+    <string name="permission_grant">Дать доступ</string>
+
+    <string name="cover">Обложка</string>
+</resources>

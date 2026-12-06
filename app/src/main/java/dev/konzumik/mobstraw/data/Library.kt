@@ -86,13 +86,14 @@ class Folder(val name: String) {
     }
 }
 
-class Library(val tracks: List<Track>) {
+/** [unknownArtist] names the group of tracks without any artist tag in [artists]. */
+class Library(val tracks: List<Track>, private val unknownArtist: String = "") {
     val byId: Map<Long, Track> = tracks.associateBy { it.id }
     val byPath: Map<String, Track> = tracks.associateBy { it.musicPath.lowercase() }
     val byTitle: Map<String, Track> = tracks.associateBy { key(it.title, it.artist) }
 
     val artists: List<Artist> by lazy {
-        tracks.groupBy { it.albumArtist.ifBlank { it.artist }.ifBlank { "Неизвестный исполнитель" } }
+        tracks.groupBy { it.albumArtist.ifBlank { it.artist }.ifBlank { unknownArtist } }
             .map { (name, ts) ->
                 val albums = ts.groupBy { it.album }.map { (title, at) ->
                     Album(title, at.maxOf { it.year }, at.sortedWith(compareBy<Track> { it.trackNo }.thenBy(collator) { it.title }))

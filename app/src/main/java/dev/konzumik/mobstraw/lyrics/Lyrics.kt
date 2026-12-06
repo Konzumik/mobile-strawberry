@@ -19,6 +19,9 @@ import kotlin.math.abs
 
 data class LyricLine(val timeMs: Long, val text: String)
 
+/** [Lyrics.source] of lyrics from a .lrc file next to the track; the UI shows it translated. */
+const val LRC_FILE = ".lrc"
+
 data class Lyrics(
     /** Timed lines; empty when only plain text is known. */
     val lines: List<LyricLine>,
@@ -154,7 +157,7 @@ object LyricsRepo {
     private const val RETRY_MISS_MS = 3L * 24 * 3600 * 1000
 
     suspend fun load(context: Context, t: Track, extra: Extra?): Lyrics? = withContext(Dispatchers.IO) {
-        extra?.lrc?.let { Lrc.parse(it) }?.takeIf { it.isNotEmpty() }?.let { return@withContext Lyrics(it, null, "файл .lrc") }
+        extra?.lrc?.let { Lrc.parse(it) }?.takeIf { it.isNotEmpty() }?.let { return@withContext Lyrics(it, null, LRC_FILE) }
         val fromStrawberry = extra?.lyrics?.let { text ->
             val lines = Lrc.parse(text)
             if (lines.isNotEmpty()) Lyrics(lines, null, "Strawberry") else Lyrics(emptyList(), text, "Strawberry")

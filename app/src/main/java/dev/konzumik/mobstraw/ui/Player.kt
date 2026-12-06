@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -82,9 +83,9 @@ private fun NowInfo(vm: MainViewModel, modifier: Modifier, coverSize: Dp) {
         Cover(t, Modifier.size(coverSize))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            T(t?.title ?: "Ничего не играет", 13.5.sp, weight = FontWeight.SemiBold)
+            T(t?.title ?: stringResource(R.string.nothing_playing), 13.5.sp, weight = FontWeight.SemiBold)
             T(
-                t?.let { listOf(it.artist, it.album).filter(String::isNotBlank).joinToString(" · ") } ?: "Тапни трек в любом списке",
+                t?.let { listOf(it.artist, it.album).filter(String::isNotBlank).joinToString(" · ") } ?: stringResource(R.string.tap_a_track),
                 12.sp,
                 Pal.Muted,
             )
@@ -95,24 +96,24 @@ private fun NowInfo(vm: MainViewModel, modifier: Modifier, coverSize: Dp) {
 @Composable
 private fun Controls(vm: MainViewModel, modifier: Modifier, analyzerWidth: Dp?) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        CtlButton(R.drawable.media_skip_backward, "Предыдущий", vm::previous)
+        CtlButton(R.drawable.media_skip_backward, stringResource(R.string.previous), vm::previous)
         CtlButton(
             if (vm.isPlaying) R.drawable.media_playback_pause else R.drawable.media_playback_start,
-            if (vm.isPlaying) "Пауза" else "Играть",
+            stringResource(if (vm.isPlaying) R.string.pause else R.string.play),
             vm::togglePlay,
         )
-        CtlButton(R.drawable.media_playback_stop, "Стоп", vm::stop)
-        CtlButton(R.drawable.media_skip_forward, "Следующий", vm::next)
+        CtlButton(R.drawable.media_playback_stop, stringResource(R.string.stop), vm::stop)
+        CtlButton(R.drawable.media_skip_forward, stringResource(R.string.next), vm::next)
         Analyzer(
             vm,
             if (analyzerWidth != null) Modifier.width(analyzerWidth).height(34.dp) else Modifier.weight(1f).height(34.dp),
         )
         Toggle(
-            R.drawable.media_playlist_repeat, "Повтор", vm.repeatMode != Player.REPEAT_MODE_OFF,
+            R.drawable.media_playlist_repeat, stringResource(R.string.repeat), vm.repeatMode != Player.REPEAT_MODE_OFF,
             badge = if (vm.repeatMode == Player.REPEAT_MODE_ONE) "1" else null,
             onClick = vm::cycleRepeat,
         )
-        Toggle(R.drawable.media_playlist_shuffle, "Перемешать", vm.shuffle, onClick = vm::toggleShuffle)
+        Toggle(R.drawable.media_playlist_shuffle, stringResource(R.string.shuffle), vm.shuffle, onClick = vm::toggleShuffle)
     }
 }
 
@@ -176,10 +177,10 @@ private fun SeekBar(position: Long, duration: Long, onSeek: (Long) -> Unit, modi
         val y = size.height / 2
         val r = 6.5.dp.toPx()
         val x = r + (size.width - 2 * r) * frac
-        drawLine(Color(0xFF3A2E31), Offset(r, y), Offset(size.width - r, y), 3.dp.toPx(), StrokeCap.Round)
-        drawLine(Pal.Red, Offset(r, y), Offset(x, y), 3.dp.toPx(), StrokeCap.Round)
-        drawCircle(Color(0xFF2B2124), r, Offset(x, y))
-        drawCircle(Color(0xFFD8CFD0), r - 2.dp.toPx(), Offset(x, y))
+        drawLine(Pal.Track, Offset(r, y), Offset(size.width - r, y), 3.dp.toPx(), StrokeCap.Round)
+        drawLine(Pal.Accent, Offset(r, y), Offset(x, y), 3.dp.toPx(), StrokeCap.Round)
+        drawCircle(Pal.ThumbRim, r, Offset(x, y))
+        drawCircle(Pal.Thumb, r - 2.dp.toPx(), Offset(x, y))
     }
 }
 
@@ -198,7 +199,7 @@ private fun Analyzer(vm: MainViewModel, modifier: Modifier) {
     Canvas(
         modifier
             .clip(RoundedCornerShape(3.dp))
-            .clickable(onClickLabel = "Сменить визуализатор", onClick = vm::cycleMiniViz),
+            .clickable(onClickLabel = stringResource(R.string.change_visualizer), onClick = vm::cycleMiniViz),
     ) {
         frame // redraw on every analyzer frame
         val a = spectrum.analyzer
@@ -211,7 +212,7 @@ private fun Analyzer(vm: MainViewModel, modifier: Modifier) {
         val n = (size.width / step).toInt().coerceIn(1, 160)
         if (a.bands != n) a.setBands(n)
         val brush = Brush.verticalGradient(
-            0f to Color(0xFFFF6B76), 0.4f to Color(0xFFB51F2B), 1f to Color(0xFF5E0F16),
+            0f to Pal.VizTop, 0.4f to Pal.VizMid, 1f to Pal.VizLow,
             startY = 0f, endY = size.height,
         )
         for (i in 0 until n) {
@@ -219,7 +220,7 @@ private fun Analyzer(vm: MainViewModel, modifier: Modifier) {
             val h = a.levels[i] * size.height
             if (h > 0.5f) drawRect(brush, Offset(x, size.height - h), Size(w, h))
             val p = a.peaks[i]
-            if (p > 0.01f) drawRect(Color(0xFFFF9AA2), Offset(x, size.height - p * size.height - 2.dp.toPx()), Size(w, 1.5.dp.toPx()))
+            if (p > 0.01f) drawRect(Pal.VizPeak, Offset(x, size.height - p * size.height - 2.dp.toPx()), Size(w, 1.5.dp.toPx()))
         }
     }
 }

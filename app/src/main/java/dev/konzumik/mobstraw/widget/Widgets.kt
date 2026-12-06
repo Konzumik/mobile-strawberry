@@ -40,7 +40,7 @@ class BarWidget : WidgetProvider()
 /** 2×2: the cover filling the widget, the title over it and a play button. */
 class CoverWidget : WidgetProvider()
 
-/** 4×2 «Эфир»: cover, tags, the Coda palette strip, live time and the controls. */
+/** 4×2 "Now playing": cover, tags, the Coda palette strip, live time and the controls. */
 class AirWidget : WidgetProvider()
 
 open class WidgetProvider : AppWidgetProvider() {
@@ -138,11 +138,11 @@ object Widgets {
         v.setInt(R.id.play_circle, "setColorFilter", accent)
         v.setInt(R.id.play, "setColorFilter", INK)
 
-        v.setTextViewText(R.id.title, s?.title ?: "Mobile Strawberry")
+        v.setTextViewText(R.id.title, s?.title ?: context.getString(R.string.app_name))
         v.setTextViewText(
             R.id.artist,
             when {
-                s == null -> "Нажми, чтобы выбрать музыку"
+                s == null -> context.getString(R.string.widget_tap_to_pick)
                 layout == R.layout.widget_air -> listOf(s.artist, s.album).filter { it.isNotBlank() }.joinToString(" · ")
                 else -> s.artist
             },
@@ -169,7 +169,7 @@ object Widgets {
         }
 
         v.setImageViewResource(R.id.play, if (s?.playing == true) R.drawable.widget_pause else R.drawable.widget_play)
-        v.setContentDescription(R.id.play_button, if (s?.playing == true) "Пауза" else "Играть")
+        v.setContentDescription(R.id.play_button, context.getString(if (s?.playing == true) R.string.pause else R.string.play))
 
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -208,7 +208,7 @@ object Widgets {
                 v.setTextViewText(R.id.total, if (s.durationMs > 0) " / " + time(s.durationMs) else "")
                 v.setViewVisibility(R.id.time_row, View.VISIBLE)
             } else v.setViewVisibility(R.id.time_row, View.GONE)
-            v.setTextViewText(R.id.label, if (s?.playing == true) "STRAWBERRY · ИГРАЕТ" else "STRAWBERRY")
+            v.setTextViewText(R.id.label, if (s?.playing == true) context.getString(R.string.widget_label_playing) else "STRAWBERRY")
         }
         return v
     }

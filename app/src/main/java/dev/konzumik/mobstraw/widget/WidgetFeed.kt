@@ -8,6 +8,7 @@ import android.provider.MediaStore
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.media3.common.Player
+import dev.konzumik.mobstraw.R
 import dev.konzumik.mobstraw.coda.Lab
 import dev.konzumik.mobstraw.coda.Palette
 import dev.konzumik.mobstraw.ui.Covers
@@ -56,7 +57,7 @@ class WidgetFeed(private val context: Context, private val player: Player) {
         val albumArtist = m.albumArtist?.toString().orEmpty()
         val state = NowPlaying(
             id = id,
-            title = title.ifBlank { "Без названия" },
+            title = title.ifBlank { context.getString(R.string.untitled) },
             artist = artist,
             album = album,
             durationMs = player.duration.takeIf { it > 0 } ?: (m.durationMs ?: 0),

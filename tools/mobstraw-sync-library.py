@@ -28,7 +28,7 @@ def main():
     have = m.phone_files()
     todo = [f for f in local if have.get(f'{m.PHONE_MUSIC}/{m.rel(f)}') != os.path.getsize(f)]
     total = sum(os.path.getsize(f) for f in todo)
-    print(f'фонотека: {len(local)}, залить: {len(todo)} ({m.gb(total)})', flush=True)
+    print(f'collection: {len(local)} tracks, to push: {len(todo)} ({m.gb(total)})', flush=True)
     if not go:
         return
     done = 0
@@ -38,16 +38,16 @@ def main():
         done += os.path.getsize(f)
         speed = done / max(1, time.time() - t0)
         left = (total - done) / max(1, speed)
-        print(f'[{i}/{len(todo)}] {m.gb(done)}/{m.gb(total)} {speed / 2**20:.1f} МБ/с ~{left / 60:.0f} мин | {m.rel(f)}',
+        print(f'[{i}/{len(todo)}] {m.gb(done)}/{m.gb(total)} {speed / 2**20:.1f} MB/s ~{left / 60:.0f} min | {m.rel(f)}',
               flush=True)
     if todo:
-        print('сканирую музыку на телефоне…', flush=True)
+        print('scanning music on the phone...', flush=True)
         sdk = int(m.adb('shell', 'getprop', 'ro.build.version.sdk', capture_output=True).stdout.strip() or 0)
         if sdk >= 29:
             m.adb('shell', 'content', 'call', '--uri', 'content://media', '--method', 'scan_volume',
                   '--arg', 'external_primary', stdout=subprocess.DEVNULL)
     subprocess.run([sys.executable, os.path.join(HERE, 'mobstraw-sync.py'), '--only-json'], check=True)
-    print('ГОТОВО', flush=True)
+    print('done', flush=True)
 
 
 if __name__ == '__main__':

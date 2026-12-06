@@ -45,8 +45,9 @@ object PlaylistStore {
         }
     }
 
-    fun load(lib: Library, root: JSONObject?): Store {
-        val all = Playlist("Вся музыка", false, lib.allIds, lib.allIds.size)
+    /** [allMusic] is the name of the always-present last playlist with every track on the phone. */
+    fun load(lib: Library, root: JSONObject?, allMusic: String): Store {
+        val all = Playlist(allMusic, false, lib.allIds, lib.allIds.size)
         if (root == null) return Store(listOf(all), emptyMap(), null)
 
         fun match(o: JSONObject): Track? =

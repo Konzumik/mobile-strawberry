@@ -52,6 +52,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -68,7 +69,7 @@ import kotlinx.coroutines.launch
 fun PlaylistsScreen(vm: MainViewModel, land: Boolean) {
     val pls = vm.playlists
     if (pls.isEmpty()) {
-        Empty(R.drawable.view_media_playlist, "Плейлистов пока нет.")
+        Empty(R.drawable.view_media_playlist, stringResource(R.string.playlists_empty))
         return
     }
     val index = vm.viewPl.coerceIn(pls.indices)
@@ -95,7 +96,7 @@ fun PlaylistsScreen(vm: MainViewModel, land: Boolean) {
         if (filterRow) {
             Box(Modifier.fillMaxWidth().background(Pal.Bg).bottomLine().padding(horizontal = 8.dp, vertical = 6.dp)) {
                 SearchField(
-                    vm.playlistFilter, { vm.playlistFilter = it }, "Фильтр: ${pl.name}", focus, Modifier.fillMaxWidth(),
+                    vm.playlistFilter, { vm.playlistFilter = it }, stringResource(R.string.filter_named, pl.name), focus, Modifier.fillMaxWidth(),
                     alwaysClear = true, onClear = vm::closePlaylistFilter,
                 )
             }
@@ -104,8 +105,8 @@ fun PlaylistsScreen(vm: MainViewModel, land: Boolean) {
             ListBackdrop(vm)
             key(index) {
                 when {
-                    pl.trackIds.isEmpty() -> Empty(R.drawable.view_media_playlist, "В этом плейлисте нет треков, которые лежат на телефоне.")
-                    shown.isEmpty() -> Empty(R.drawable.view_media_playlist, "Ничего не нашлось по «$filter»")
+                    pl.trackIds.isEmpty() -> Empty(R.drawable.view_media_playlist, stringResource(R.string.playlist_no_local_tracks))
+                    shown.isEmpty() -> Empty(R.drawable.view_media_playlist, stringResource(R.string.nothing_found, filter))
                     land -> PlaylistTable(vm, pl, index, shown)
                     else -> PlaylistList(vm, pl, index, shown)
                 }
@@ -158,8 +159,8 @@ private fun TabBar(vm: MainViewModel, pls: List<Playlist>, selected: Int) {
         }
         Row(Modifier.padding(start = 2.dp, end = 6.dp, bottom = 5.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             val step = { state.layoutInfo.viewportSize.width * 0.6f }
-            Arrow("◀", "Вкладки левее", state.canScrollBackward) { scope.launch { state.animateScrollBy(-step()) } }
-            Arrow("▶", "Вкладки правее", state.canScrollForward) { scope.launch { state.animateScrollBy(step()) } }
+            Arrow("◀", stringResource(R.string.tabs_left), state.canScrollBackward) { scope.launch { state.animateScrollBy(-step()) } }
+            Arrow("▶", stringResource(R.string.tabs_right), state.canScrollForward) { scope.launch { state.animateScrollBy(step()) } }
         }
     }
 }
@@ -171,22 +172,22 @@ private fun PlTab(p: Playlist, selected: Boolean, playing: Boolean, onClick: () 
         Modifier
             .widthIn(max = 168.dp)
             .clip(shape)
-            .background(if (selected) Pal.Bg else Color(0xFF120D0F))
-            .border(1.dp, if (selected) Color(0xFF3A2C2F) else Pal.Line, shape)
+            .background(if (selected) Pal.Bg else Pal.TabOff)
+            .border(1.dp, if (selected) Pal.TabEdge else Pal.Line, shape)
             .clickable(onClick = onClick)
             .padding(start = 10.dp, end = 8.dp, top = 7.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text("★", color = if (p.favorite) Pal.Gold else Color(0xFFB9B1B2), fontSize = 14.sp)
+        Text("★", color = if (p.favorite) Pal.Gold else Pal.StarOff, fontSize = 14.sp)
         if (playing) Text("▶", color = Pal.Fg, fontSize = 9.sp)
         T(p.name, 13.sp, if (selected) Pal.Fg else Pal.Muted, Modifier.weight(1f, fill = false))
-        Canvas(Modifier.size(14.dp).clip(RoundedCornerShape(2.dp)).background(if (selected) Color(0xFFE0442F) else Color(0xFF57504F))) {
+        Canvas(Modifier.size(14.dp).clip(RoundedCornerShape(2.dp)).background(if (selected) Pal.CloseOn else Pal.CloseOff)) {
             val a = size.width * 0.3f
             val b = size.width - a
             val w = 1.4.dp.toPx()
-            drawLine(Color(0xFFEEE8E8), Offset(a, a), Offset(b, b), w, StrokeCap.Round)
-            drawLine(Color(0xFFEEE8E8), Offset(b, a), Offset(a, b), w, StrokeCap.Round)
+            drawLine(Pal.CloseX, Offset(a, a), Offset(b, b), w, StrokeCap.Round)
+            drawLine(Pal.CloseX, Offset(b, a), Offset(a, b), w, StrokeCap.Round)
         }
     }
 }
@@ -198,12 +199,12 @@ private fun Arrow(glyph: String, label: String, enabled: Boolean, onClick: () ->
             .size(24.dp, 30.dp)
             .alpha(if (enabled) 1f else 0.3f)
             .clip(RoundedCornerShape(3.dp))
-            .background(Color(0xFF2B2426))
-            .border(1.dp, Color(0xFF3D3236), RoundedCornerShape(3.dp))
+            .background(Pal.ArrowBg)
+            .border(1.dp, Pal.ArrowEdge, RoundedCornerShape(3.dp))
             .clickable(enabled = enabled, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(glyph, color = Color(0xFFDDD4D5), fontSize = 11.sp)
+        Text(glyph, color = Pal.ArrowFg, fontSize = 11.sp)
     }
 }
 
@@ -211,7 +212,8 @@ private fun Arrow(glyph: String, label: String, enabled: Boolean, onClick: () ->
 @Composable
 private fun Toolbar(vm: MainViewModel, pl: Playlist, shown: List<Int>, focus: FocusRequester?) {
     val total = remember(pl, vm.library, shown) { shown.sumOf { vm.library.byId[pl.trackIds[it]]?.durationMs ?: 0 } }
-    val count = if (shown.size == pl.trackIds.size) tracksLabel(shown.size) else "${shown.size} из ${tracksLabel(pl.trackIds.size)}"
+    val count = if (shown.size == pl.trackIds.size) tracksLabel(shown.size) else stringResource(R.string.shown_of_total, shown.size, tracksLabel(pl.trackIds.size))
+    val later = stringResource(R.string.toast_coming_later)
     Row(
         Modifier.fillMaxWidth().background(Pal.Bg).bottomLine().padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -221,7 +223,7 @@ private fun Toolbar(vm: MainViewModel, pl: Playlist, shown: List<Int>, focus: Fo
             R.drawable.edit_clear_list, R.drawable.edit_undo, R.drawable.edit_redo,
         ).forEach { icon ->
             Box(
-                Modifier.size(32.dp, 30.dp).clip(RoundedCornerShape(4.dp)).clickable { vm.toast("Это будет позже") },
+                Modifier.size(32.dp, 30.dp).clip(RoundedCornerShape(4.dp)).clickable { vm.toast(later) },
                 contentAlignment = Alignment.Center,
             ) {
                 Image(painterResource(icon), null, Modifier.size(22.dp))
@@ -229,7 +231,7 @@ private fun Toolbar(vm: MainViewModel, pl: Playlist, shown: List<Int>, focus: Fo
         }
         if (focus != null) {
             SearchField(
-                vm.playlistFilter, { vm.playlistFilter = it }, "Фильтр списка", focus,
+                vm.playlistFilter, { vm.playlistFilter = it }, stringResource(R.string.filter_playlist), focus,
                 Modifier.weight(1f).padding(horizontal = 12.dp), height = 30.dp, onClear = vm::closePlaylistFilter,
             )
         } else {
@@ -262,8 +264,9 @@ private fun PlaylistList(vm: MainViewModel, pl: Playlist, index: Int, shown: Lis
 }
 
 private val columns = listOf(
-    "Трек" to 48.dp, "Название" to 250.dp, "Артист" to 170.dp, "Альбом" to 190.dp, "Год" to 56.dp,
-    "Длина" to 60.dp, "Частота" to 86.dp, "Разрядность" to 104.dp, "Битрейт" to 86.dp, "Тип файла" to 90.dp, "Прослуш." to 86.dp,
+    R.string.col_track to 48.dp, R.string.col_title to 250.dp, R.string.col_artist to 170.dp, R.string.col_album to 190.dp,
+    R.string.col_year to 56.dp, R.string.col_length to 60.dp, R.string.col_sample_rate to 96.dp, R.string.col_bit_depth to 104.dp,
+    R.string.col_bitrate to 86.dp, R.string.col_file_type to 90.dp, R.string.col_play_count to 90.dp,
 )
 private val numeric = setOf(0, 4, 5, 6, 7, 8, 10)
 
@@ -280,7 +283,7 @@ private fun PlaylistTable(vm: MainViewModel, pl: Playlist, index: Int, shown: Li
         Column(Modifier.width(columns.fold(0.dp) { a, c -> a + c.second })) {
             Row(Modifier.fillMaxWidth().background(Pal.Panel).bottomLine()) {
                 columns.forEach { (name, w) ->
-                    T(name, 12.5.sp, Color(0xFFCFC6C7), Modifier.width(w).padding(horizontal = 8.dp, vertical = 4.dp), weight = FontWeight.Medium)
+                    T(stringResource(name), 12.5.sp, Pal.Header, Modifier.width(w).padding(horizontal = 8.dp, vertical = 4.dp), weight = FontWeight.Medium)
                 }
             }
             LazyColumn(Modifier.fillMaxSize(), state) {
@@ -294,9 +297,9 @@ private fun PlaylistTable(vm: MainViewModel, pl: Playlist, index: Int, shown: Li
                         t.title, t.artist, t.album,
                         t.year.takeIf { it > 0 }?.toString() ?: "",
                         t.len(),
-                        x?.sampleRate?.takeIf { it > 0 }?.let { "$it Гц" } ?: "",
-                        x?.bitDepth?.takeIf { it > 0 }?.let { "$it Бит" } ?: "",
-                        t.bitrateKbps.takeIf { it > 0 }?.let { "$it кб/с" } ?: "",
+                        x?.sampleRate?.takeIf { it > 0 }?.let { stringResource(R.string.unit_hz, it) } ?: "",
+                        x?.bitDepth?.takeIf { it > 0 }?.let { stringResource(R.string.unit_bit, it) } ?: "",
+                        t.bitrateKbps.takeIf { it > 0 }?.let { stringResource(R.string.unit_kbps, it) } ?: "",
                         t.format,
                         x?.plays?.toString() ?: "",
                     )
@@ -306,7 +309,7 @@ private fun PlaylistTable(vm: MainViewModel, pl: Playlist, index: Int, shown: Li
                             .height(24.dp)
                             .then(
                                 if (cur) Modifier.clip(RoundedCornerShape(10.dp))
-                                    .background(Brush.verticalGradient(listOf(Color(0xFFC82E3A), Color(0xFFA01A25))))
+                                    .background(Brush.verticalGradient(listOf(Pal.RowTop, Pal.RowBottom)))
                                 else Modifier,
                             )
                             .combinedClickable(onClick = { vm.playList(pl.trackIds, i, index) }, onLongClick = {

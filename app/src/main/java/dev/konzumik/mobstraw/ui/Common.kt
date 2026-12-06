@@ -29,9 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -55,6 +53,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -71,40 +71,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-/** Colours picked off the Strawberry desktop theme: near-black list, red sidebar, red pill for the playing row. */
-object Pal {
-    val Bg = Color(0xFF0F0B0C)
-    val Panel = Color(0xFF161012)
-    val Raise = Color(0xFF1F1719)
-    val Fg = Color(0xFFE9E1E2)
-    val Muted = Color(0xFFA3979A)
-    val Dim = Color(0xFF6F6466)
-    val Line = Color(0xFF2A2023)
-    val Red = Color(0xFFC42633)
-    val RedTop = Color(0xFFD0303C)
-    val RedBottom = Color(0xFFA51A26)
-    val OnRed = Color(0xFFFFD9DC)
-    val SideA = Color(0xFF9A1C25)
-    val SideB = Color(0xFF5A0D13)
-    val ActiveBg = Color(0xFFE7D8DA)
-    val ActiveFg = Color(0xFF2A1114)
-    val Gold = Color(0xFFF4C542)
-    val Online = Color(0xFF3CCF6A)
-}
-
-@Composable
-fun MobstrawTheme(content: @Composable () -> Unit) = MaterialTheme(
-    colorScheme = darkColorScheme(
-        primary = Pal.Red,
-        onPrimary = Color.White,
-        background = Pal.Bg,
-        onBackground = Pal.Fg,
-        surface = Pal.Panel,
-        onSurface = Pal.Fg,
-    ),
-    content = content,
-)
-
 fun fmt(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)
     val h = s / 3600
@@ -114,17 +80,8 @@ fun fmt(ms: Long): String {
 
 fun Track.len() = if (durationMs > 0) fmt(durationMs) else "—"
 
-fun plural(n: Int, one: String, few: String, many: String): String {
-    val a = n % 10
-    val b = n % 100
-    return when {
-        a == 1 && b != 11 -> one
-        a in 2..4 && b !in 12..14 -> few
-        else -> many
-    }
-}
-
-fun tracksLabel(n: Int) = "$n ${plural(n, "дорожка", "дорожки", "дорожек")}"
+@Composable
+fun tracksLabel(n: Int) = pluralStringResource(R.plurals.tracks, n, n)
 
 fun Modifier.bottomLine(color: Color = Pal.Line) = drawBehind {
     val y = size.height - 0.5f
@@ -229,9 +186,9 @@ fun TrackRow(
             .then(
                 if (current) Modifier
                     .padding(horizontal = 4.dp, vertical = 1.dp)
-                    .shadow(8.dp, pill, ambientColor = Pal.Red, spotColor = Pal.Red)
+                    .shadow(8.dp, pill, ambientColor = Pal.Accent, spotColor = Pal.Accent)
                     .clip(pill)
-                    .background(Brush.verticalGradient(listOf(Pal.RedTop, Pal.RedBottom)))
+                    .background(Brush.verticalGradient(listOf(Pal.AccentTop, Pal.AccentBottom)))
                 else Modifier,
             )
             .combinedClickable(onClick = onClick, onLongClick = {
@@ -256,12 +213,12 @@ fun TrackRow(
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             T(title, 14.sp, weight = FontWeight.Medium)
-            if (subtitle.isNotEmpty()) T(subtitle, 12.sp, if (current) Pal.OnRed else Pal.Muted)
+            if (subtitle.isNotEmpty()) T(subtitle, 12.sp, if (current) Pal.OnAccent else Pal.Muted)
         }
         Spacer(Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End) {
             T(t.len(), 13.sp, weight = FontWeight.Medium)
-            T(t.tech, 10.sp, if (current) Pal.OnRed else Pal.Dim, mono = true)
+            T(t.tech, 10.sp, if (current) Pal.OnAccent else Pal.Dim, mono = true)
         }
     }
 }
@@ -301,11 +258,11 @@ fun SearchField(
             .focusRequester(focus)
             .clip(RoundedCornerShape(6.dp))
             .background(Pal.Panel)
-            .border(1.dp, Color(0xFF3A2D30), RoundedCornerShape(6.dp))
+            .border(1.dp, Pal.Edge, RoundedCornerShape(6.dp))
             .padding(start = 12.dp),
         singleLine = true,
         textStyle = TextStyle(color = Pal.Fg, fontSize = 14.sp),
-        cursorBrush = SolidColor(Pal.Red),
+        cursorBrush = SolidColor(Pal.Accent),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
         decorationBox = { inner ->
@@ -316,7 +273,7 @@ fun SearchField(
                 }
                 if (value.isNotEmpty() || alwaysClear) {
                     Box(
-                        Modifier.size(height).clickable(onClickLabel = "Очистить", onClick = onClear),
+                        Modifier.size(height).clickable(onClickLabel = stringResource(R.string.clear), onClick = onClear),
                         contentAlignment = Alignment.Center,
                     ) {
                         Image(painterResource(R.drawable.edit_clear_list), null, Modifier.size(18.dp))

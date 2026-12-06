@@ -15,7 +15,7 @@ An Android music player for your own music collection that looks like
 [Strawberry Music Player](https://github.com/strawberrymusicplayer/strawberry) and takes your playlists, tags,
 play counts and lyrics from Strawberry on your PC.
 
-The interface is in Russian for now.
+The interface is in English, with a Russian translation that follows the phone's language.
 
 > **This is not an official Strawberry project.** Strawberry is made by
 > [Jonas Kvinge](https://github.com/jonaski) and its contributors, originally forked from Clementine in 2018. The look
@@ -27,7 +27,7 @@ The interface is in Russian for now.
 
 - **Strawberry on the phone**: playlists, tags, play counts and synced lyrics come from Strawberry's database. Tracks
   are matched to the files on the phone by their path in your music folder, then by title and artist.
-- **Tabs**: now playing, library, queue, playlists, files, and **Coda**.
+- **Tabs**: Context (now playing), Collection, Queue, Playlists, Files, and **Coda**.
 - **Coda**: a port of my terminal visualizer [coda](https://github.com/konzumik/coda): a spectrum that matches what
   you actually hear, colored with a palette taken from the cover.
 - **Lyrics**: a `.lrc` file next to the track → synced lyrics from Strawberry → [LRCLIB](https://lrclib.net) → plain
@@ -35,6 +35,9 @@ The interface is in Russian for now.
 - **Widgets**: a 4×1 bar, a 2×2 cover and a 4×2 now-playing card, tinted with the cover colors.
 - Picks up where you left off: the queue, track, position, shuffle and repeat are restored after a restart, and play
   from headphones or a widget resumes them.
+- **Colors**: Strawberry red by default, Material You from your wallpaper (Android 12+), colors from the album cover of
+  the playing track, or your own accent from a color picker. Only the colors change: the layout, the icons and the
+  strawberry stay Strawberry's, and text keeps readable contrast with any accent.
 - Custom background image, list transparency, a mini visualizer.
 
 Two builds from the same code: one for Android 13+ and an `-android8` one for Android 8–12.

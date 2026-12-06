@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -74,6 +75,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import dev.konzumik.mobstraw.MainViewModel
+import dev.konzumik.mobstraw.R
 import dev.konzumik.mobstraw.Tab
 import dev.konzumik.mobstraw.coda.Analyzer
 import dev.konzumik.mobstraw.coda.CodaMode
@@ -167,6 +169,9 @@ fun CodaScreen(vm: MainViewModel, fullscreen: Boolean) {
     var titleColor by remember { mutableStateOf(Color.White) }
     var artistColor by remember { mutableStateOf(Color.White) }
     var status by remember { mutableStateOf("") }
+    val statusLive = stringResource(R.string.coda_status_live)
+    val statusSilent = stringResource(R.string.coda_status_silent)
+    val modeTitles = CodaMode.entries.map { stringResource(it.title).uppercase() }
 
     fun refreshText() {
         val stops = blend.current()
@@ -223,7 +228,7 @@ fun CodaScreen(vm: MainViewModel, fullscreen: Boolean) {
         if (fx.statusIn <= 0f) {
             fx.statusIn = 0.25f
             val a = spectrum.analyzer
-            status = if (spectrum.live) String.format(Locale.ROOT, "● звук   agc %+5.1f dB   %d полос", a.ceilingDb, a.bands) else "○ тишина"
+            status = if (spectrum.live) String.format(Locale.ROOT, statusLive, a.ceilingDb, a.bands) else statusSilent
         }
     }
 
@@ -251,7 +256,7 @@ fun CodaScreen(vm: MainViewModel, fullscreen: Boolean) {
             .background(CodaBg)
             .then(if (fullscreen) Modifier.windowInsetsPadding(WindowInsets.displayCutout) else Modifier),
     ) {
-        // the header: cover and the track in the palette's colours (in Кольцо the cover moves to the center)
+        // the header: cover and the track in the palette's colours (in Ring the cover moves to the center)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (fullscreen) 8.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -263,7 +268,7 @@ fun CodaScreen(vm: MainViewModel, fullscreen: Boolean) {
             }
             Column(Modifier.weight(1f)) {
                 if (t == null) {
-                    T("ожидание трека…", 14.sp, Dim, mono = true)
+                    T(stringResource(R.string.coda_waiting), 14.sp, Dim, mono = true)
                 } else {
                     T(t.title.uppercase(), 16.sp, titleColor, weight = FontWeight.Bold)
                     if (t.artist.isNotBlank()) T(t.artist, 13.sp, artistColor)
@@ -297,14 +302,14 @@ fun CodaScreen(vm: MainViewModel, fullscreen: Boolean) {
             val band = if (lyrics != null) (if (size.width > size.height) 78.dp else 96.dp).toPx() else 0f
             inset(0f, band, 0f, 0f) { drawCoda(vm.codaMode, spectrum.analyzer, grad, fx, cover) }
             if (lyrics != null) drawLyrics(lyrics, fx, measurer, band, grad, titleColor, artistColor)
-            drawToast(vm.codaMode, grad, fx, measurer, band)
+            drawToast(vm.codaMode, modeTitles, grad, fx, measurer, band)
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             T(status, 11.sp, Dim, Modifier.weight(1f), mono = true)
-            T(if (fullscreen) "свайп — режим · назад — выход" else "свайп — режим", 11.sp, Dim, mono = true)
+            T(stringResource(if (fullscreen) R.string.coda_hint_fullscreen else R.string.coda_hint), 11.sp, Dim, mono = true)
         }
     }
 }
@@ -484,11 +489,11 @@ private fun DrawScope.vinyl(c: Offset, r: Float, grad: Gradient, angle: Float, a
     drawCircle(CodaBg, r * 0.05f, c, alpha = alpha)
 }
 
-/** " 01 ━━ ПОЛОСЫ " in the corner after a switch, under the lyrics band if there is one. */
-private fun DrawScope.drawToast(kind: CodaMode, grad: Gradient, fx: Fx, measurer: TextMeasurer, top: Float) {
+/** " 01 ━━ BARS " in the corner after a switch, under the lyrics band if there is one; [titles] by mode ordinal. */
+private fun DrawScope.drawToast(kind: CodaMode, titles: List<String>, grad: Gradient, fx: Fx, measurer: TextMeasurer, top: Float) {
     if (fx.toast <= 0f) return
     val target = fx.switchTo ?: kind
-    val text = String.format(Locale.ROOT, " %02d ━━ %s ", target.ordinal + 1, target.title)
+    val text = String.format(Locale.ROOT, " %02d ━━ %s ", target.ordinal + 1, titles[target.ordinal])
     val layout = measurer.measure(text, TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp))
     drawText(
         layout,
